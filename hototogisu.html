@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ホトトギス 三英傑クイズ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&family=Yuji+Mai&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Zen Maru Gothic', sans-serif; background: #f4e9d4; color: #2a1810; min-height: 100vh; }
+    .brush { font-family: 'Yuji Mai', 'Mochiy Pop One', serif; }
+    rt { font-size: .5em; }
+    .nokana rt { visibility: hidden; }
+    button { font: inherit; font-weight: 700; cursor: pointer; border: none; border-radius: 12px; padding: 10px 16px; background: #1d3557; color: #fdf6e3; }
+    button:focus-visible { outline: 3px solid #e9c46a; outline-offset: 2px; }
+    button:disabled { cursor: default; }
+    main { max-width: 680px; margin: 0 auto; padding: 16px 16px 32px; }
+
+    .line { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+    .line span { height: 14px; border-radius: 7px; border: 2px solid #8a5a2b; background: #fffdf6; }
+    .line span.p2 { background: #2a9d8f; border-color: #1f776d; }
+    .line span.p1 { background: #e9c46a; }
+    .line span.p0 { background: #c9bfae; }
+    .line span.now { border-color: #c1121f; box-shadow: 0 0 0 2px #c1121f; }
+    .hud { display: flex; justify-content: space-between; margin: 12px 0 8px; font-weight: 700; }
+    .hud b { background: #fffdf6; border-radius: 99px; padding: 2px 12px; }
+
+    .pic { border: 6px solid #5a3e2b; border-radius: 10px; background: #eedfbd; overflow: hidden; box-shadow: 0 6px 0 #c9b28a; }
+    .pic svg { display: block; width: 100%; height: auto; }
+    .q { text-align: center; margin: 14px 0 4px; font-size: 1.3rem; font-weight: 700; line-height: 2.1; color: #2a1810; }
+    .who { text-align: center; font-weight: 700; color: #1d3557; margin-bottom: 8px; }
+    .ppl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .ppl button { background: #fffdf6; color: #1d3557; border: 3px solid #1d3557; padding: 4px 4px 6px; line-height: 1.7; }
+    .ppl button svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+    .ppl button:not(:disabled):hover { background: #fff3c4; }
+    .ppl button.ok { background: #2a9d8f; color: #fff; border-color: #1f776d; }
+    .ppl button.ng { background: #c1121f; color: #fff; border-color: #8f0d17; }
+    .ppl button.dim { opacity: .45; }
+    .say { margin: 12px auto 0; max-width: 420px; background: #fffdf6; border: 3px solid #2b2420; border-radius: 16px; padding: 8px 14px; text-align: center;
+      font-size: 1.15rem; font-weight: 700; position: relative; line-height: 2; }
+    .say::before { content: ''; position: absolute; top: -12px; left: var(--x, 50%); border: 10px solid transparent; border-top: 0; border-bottom: 12px solid #2b2420; transform: translateX(-50%); }
+    .hint { text-align: center; margin-top: 10px; background: #fffdf6; border-left: 6px solid #e9c46a; border-radius: 8px; padding: 4px 12px; line-height: 2; }
+    .msg { min-height: 1.6em; text-align: center; margin: 10px 0 0; font-size: 1.15rem; font-weight: 700; line-height: 2; }
+    .msg.ok { color: #2a9d8f; } .msg.ng { color: #c1121f; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .row label { cursor: pointer; }
+    .hintbtn { background: #e9c46a; color: #2a1810; }
+    [hidden] { display: none !important; }
+    a.home { color: #1d3557; }
+
+    .over { position: fixed; inset: 0; background: rgba(20, 12, 8, .82); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 5; }
+    .box { background: #fdf6e3; border-radius: 18px; padding: 22px 18px; max-width: 540px; width: 100%; text-align: center; border: 4px solid #1d3557; max-height: 100%; overflow: auto; }
+    .box h2 { font-size: 2rem; color: #8a5a2b; }
+    .box p { margin: 10px 0; line-height: 1.9; }
+    .box ul { text-align: left; margin: 8px 0 8px 1.4em; line-height: 1.9; }
+    .box button { margin-top: 8px; font-size: 1.1rem; padding: 12px 26px; }
+    .ku { display: grid; gap: 8px; margin: 12px 0; text-align: left; }
+    .ku div { display: grid; grid-template-columns: 76px 1fr; gap: 10px; align-items: center; background: #fffdf6; border-radius: 10px; padding: 4px 8px 4px 4px; }
+    .ku svg { width: 76px; height: auto; border-radius: 6px; display: block; }
+    .ku b { font-size: .8rem; color: #8a5a2b; display: block; }
+    .ku span { font-family: 'Yuji Mai', serif; font-size: 1.1rem; line-height: 2; }
+    .best svg { width: 160px; height: auto; border-radius: 10px; border: 3px solid #5a3e2b; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="line" id="line"></div>
+    <div class="hud"><b id="score">0点</b><b id="round">1/10</b></div>
+    <div class="pic" id="pic"></div>
+    <div class="q" id="q"></div>
+    <div class="who">だれのこと？</div>
+    <div class="ppl" id="ppl"></div>
+    <div class="say" id="say" hidden></div>
+    <div class="hint" id="hint" hidden></div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <div class="row">
+      <label><input type="checkbox" id="kana" checked> ふりがな</label>
+      <a class="home" href="index.html">← ゲーム一覧</a>
+      <button class="hintbtn" id="hintbtn">💡 ヒント</button>
+      <button id="next" hidden>次へ ▶</button>
+    </div>
+  </main>
+
+  <div class="over" id="start">
+    <div class="box">
+      <h2 class="brush">ホトトギス</h2>
+      <p>ホトトギスが<ruby>鳴<rt>な</rt></ruby>かなかったら…？<br>3<ruby>人<rt>にん</rt></ruby>の<ruby>性格<rt>せいかく</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>すと<ruby>言<rt>い</rt></ruby>われている<ruby>句<rt>く</rt></ruby>だよ。</p>
+      <div class="ku" id="ku"></div>
+      <ul>
+        <li><ruby>絵<rt>え</rt></ruby>と<ruby>文<rt>ぶん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>んで、だれのことか<ruby>当<rt>あ</rt></ruby>てよう！</li>
+        <li>そのまま<ruby>正解<rt>せいかい</rt></ruby>で <b>2<ruby>点<rt>てん</rt></ruby></b>、💡ヒントを<ruby>見<rt>み</rt></ruby>たら <b>1<ruby>点<rt>てん</rt></ruby></b></li>
+      </ul>
+      <p style="font-size:.9rem">キー：<b>1〜3</b> <ruby>答<rt>こた</rt></ruby>え · <b>H</b> ヒント · <b>Enter</b> <ruby>次<rt>つぎ</rt></ruby>へ</p>
+      <button id="go">はじめる！</button>
+    </div>
+  </div>
+
+  <div class="over" id="end" hidden>
+    <div class="box">
+      <h2 class="brush" id="endTitle"></h2>
+      <p id="stats"></p>
+      <div class="line" id="endLine"></div>
+      <div class="best" id="best"></div>
+      <button id="again">もう一回</button>
+    </div>
+  </div>
+
+<script>
+/* ============ phong cách 絵巻物 (giống jidai-quiz) ============ */
+const C = { sumi: '#2b2420', shu: '#b5452f', rokusho: '#4e8a6e', gunjo: '#2f4a7a', odo: '#c99a4b', gold: '#d6ae52', paper: '#eedfbd', hada: '#f1dcc0', kuri: '#7a5a3a', tsuchi: '#b0683c', gofun: '#f6efe0', kawara: '#3d4a52', wood: '#8a6038' };
+const BG = `<defs>
+  <filter id="paper" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="3" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .18  0 0 0 .22 0" result="grain"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".012 .08" numOctaves="2" seed="8" result="f"/>
+    <feColorMatrix in="f" type="matrix" values="0 0 0 0 .55  0 0 0 0 .42  0 0 0 0 .22  0 0 0 .35 -.05" result="fiber"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="fiber"/><feMergeNode in="grain"/></feMerge>
+  </filter>
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
+  <filter id="wash"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="5" result="d"/><feGaussianBlur in="d" stdDeviation=".6"/></filter>
+</defs><rect width="320" height="200" fill="${C.paper}" filter="url(#paper)"/>`;
+const INK = `filter="url(#ink)" stroke="${C.sumi}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"`;
+const kasumi = (x, y, w) => `<g fill="${C.gold}" stroke="${C.sumi}" stroke-width=".8" filter="url(#ink)" opacity=".92"><rect x="${x}" y="${y}" width="${w}" height="14" rx="7"/><rect x="${x + w * .25}" y="${y + 10}" width="${w * .6}" height="12" rx="6"/></g>`;
+const limb = (d, color, w = 8) => `<path d="${d}" stroke="${C.sumi}" stroke-width="${w + 3}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${color}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+const r = (k, y) => `<ruby>${k}<rt>${y}</rt></ruby>`;
+const Y = n => `${n}${r('年', 'ねん')}`;
+// nhãn tên trên tranh: x = giữa nhãn, y = mép trên
+const tag = ([x, y, k, kana]) => {
+  const w = Math.max(k.length * 14, (kana || '').length * 8) + 12, h = kana ? 30 : 22;
+  return `<g font-family="'Zen Maru Gothic', sans-serif" font-weight="700" text-anchor="middle"><rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="4" fill="#fbf3dc" stroke="${C.sumi}" stroke-width="1.5" opacity=".95"/>`
+    + (kana ? `<text x="${x}" y="${y + 10}" font-size="8" fill="${C.shu}">${kana}</text>` : '')
+    + `<text x="${x}" y="${y + h - 6}" font-size="14" fill="${C.sumi}">${k}</text></g>`;
+};
+
+/* ---- đồ vẽ dùng chung ---- */
+// gia huy, tâm ở (0,0): 木瓜=織田, 桐=豊臣, 葵=徳川, 桔梗=明智, 引両=足利/今川, 菱=武田
+const heart = (a, c) => `<path transform="rotate(${a} 0 1)" d="M0 1 c-8 -6 -8 -14 -2 -15 c2 0 2 2 2 3 c0 -1 0 -3 2 -3 c6 1 6 9 -2 15Z" fill="${c}"/>`;
+const MON = {
+  mokko: c => `<g fill="none" stroke="${c}" stroke-width="1.6"><circle cy="-7" r="6"/><circle cy="7" r="6"/><circle cx="-7" r="6"/><circle cx="7" r="6"/><circle r="2.5" fill="${c}"/></g>`,
+  kiri: c => `<g fill="${c}" stroke="none"><path d="M0 8 q-12 -2 -14 -12 q10 0 14 12Z M0 8 q12 -2 14 -12 q-10 0 -14 12Z M0 8 q-6 -10 0 -16 q6 6 0 16Z"/>`
+    + [-9, 0, 9].map((d, i) => `<path d="M${d} -8 V${i === 1 ? -24 : -20}" stroke="${c}" stroke-width="1.2"/>` + [0, 1, 2].map(k => `<circle cx="${d + (k % 2 ? 2.4 : -2.4)}" cy="${-11 - k * 4 + (i === 1 ? -3 : 0)}" r="1.8"/>`).join('')).join('') + '</g>',
+  aoi: c => `<g stroke="none"><circle r="13" fill="none" stroke="${c}" stroke-width="1.8"/>${heart(0, c)}${heart(120, c)}${heart(240, c)}</g>`,
+  kikyo: c => `<g fill="${c}" stroke="none">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-5" rx="3.2" ry="5" transform="rotate(${a})"/>`).join('')}</g>`,
+  hikiryo: c => `<circle r="12" fill="none" stroke="${c}" stroke-width="2"/><g fill="${c}" stroke="none"><rect x="-11" y="-6" width="22" height="4"/><rect x="-11" y="3" width="22" height="4"/></g>`,
+  bishi: c => `<g fill="${c}" stroke="none">${[[0, -6.5], [-6.5, 0], [6.5, 0], [0, 6.5]].map(([a, b]) => `<path d="M${a} ${b - 5.5} L${a + 5.5} ${b} L${a} ${b + 5.5} L${a - 5.5} ${b}Z"/>`).join('')}</g>`,
+  dot: c => `<circle r="5" fill="${c}" stroke="none"/>`,
+};
+const mon = (k, x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${MON[k](c)}</g>`;
+// cờ nobori: cột từ y xuống bottom
+const nobori = (x, y, fill, k, c, bottom = 188) => `<path d="M${x} ${y} V${bottom}" stroke="${C.kuri}" stroke-width="2.5"/><rect x="${x + 1}" y="${y + 2}" width="16" height="46" fill="${fill}"/>${k ? mon(k, x + 9, y + 18, c, .55) : ''}`;
+// người đứng nhỏ, chân ở (x,y)
+const HAT = {
+  mage: `<path d="M-8 -54 Q0 -64 8 -54Z" fill="${C.sumi}"/><rect x="-1.5" y="-68" width="3" height="8" fill="${C.sumi}"/>`,
+  kasa: `<path d="M-15 -52 Q0 -70 15 -52Z" fill="${C.odo}"/>`,
+  kabuto: `<path d="M-10 -52 Q0 -68 10 -52Z" fill="${C.sumi}"/><path d="M-2 -62 L-9 -76 M2 -62 L9 -76" stroke="${C.gold}" stroke-width="2.4"/>`,
+  eboshi: `<path d="M-7 -57 L-4 -78 L7 -57Z" fill="${C.sumi}"/>`,
+  kanmuri: `<path d="M-8 -56 Q0 -64 8 -56Z" fill="${C.sumi}"/><rect x="-3" y="-68" width="6" height="8" rx="2" fill="${C.sumi}"/><path d="M2 -66 Q10 -76 18 -78" stroke="${C.sumi}" stroke-width="3" fill="none"/>`,
+  nanban: `<ellipse cy="-58" rx="14" ry="3.5" fill="${C.sumi}"/><path d="M-7 -59 Q0 -72 7 -59Z" fill="${C.sumi}"/>`,
+  none: `<path d="M-8 -54 Q0 -63 8 -54Z" fill="${C.sumi}"/>`,
+};
+const person = (x, y, robe, hat = 'mage', s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" ${INK}><path d="M-10 -44 L10 -44 L14 0 L-14 0Z" fill="${robe}"/><circle cy="-52" r="8" fill="${C.hada}"/>${HAT[hat]}</g>`;
+const sit = (x, y, robe, hat = 'mage', s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" ${INK}><path d="M-22 0 Q-20 -28 -9 -36 H9 Q20 -28 22 0Z" fill="${robe}"/><circle cy="-44" r="8" fill="${C.hada}"/><g transform="translate(0 8)">${HAT[hat]}</g></g>`;
+// thành: đáy giữa ở (x,y)
+const castle = (x, y, s, wall = C.gofun, roof = C.kawara, top = wall) => `<g transform="translate(${x} ${y}) scale(${s}) translate(-160 -190)" ${INK}>
+  <path d="M90 190 L110 140 L210 140 L230 190Z" fill="#8a8070"/><path d="M104 160 h112 M98 176 h124" stroke="#5e564a" stroke-width="1.4" fill="none"/>
+  <rect x="116" y="116" width="88" height="24" fill="${wall}"/><path d="M100 122 L120 104 L200 104 L220 122Z" fill="${roof}"/>
+  <rect x="128" y="86" width="64" height="20" fill="${wall}"/><path d="M114 90 L132 72 L188 72 L206 90Z" fill="${roof}"/>
+  <rect x="140" y="58" width="40" height="16" fill="${top}"/><path d="M128 60 L148 42 L172 42 L192 60Z" fill="${roof}"/>
+  <g fill="${C.gold}" stroke-width="1"><circle cx="146" cy="40" r="4"/><circle cx="174" cy="40" r="4"/></g>
+  <g fill="${C.sumi}" stroke="none" opacity=".85"><rect x="130" y="124" width="8" height="8"/><rect x="156" y="124" width="8" height="8"/><rect x="182" y="124" width="8" height="8"/><rect x="146" y="92" width="7" height="7"/><rect x="167" y="92" width="7" height="7"/></g></g>`;
+// lửa: đáy giữa ở (x,y)
+const fire = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" filter="url(#wash)"><path d="M-70 0 Q-60 -56 -30 -36 Q-20 -76 6 -46 Q20 -86 40 -44 Q66 -66 70 0Z" fill="${C.shu}" opacity=".9"/><path d="M-42 0 Q-34 -36 -14 -22 Q-4 -50 12 -26 Q30 -48 44 0Z" fill="${C.gold}"/></g>`;
+const smoke = pts => `<g fill="#fbf7ea" stroke="${C.sumi}" stroke-width=".8" opacity=".9" filter="url(#ink)">${pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+const ship = (x, y, s, k) => `<g transform="translate(${x} ${y}) scale(${s})" ${INK}><path d="M-52 0 h104 l-14 20 h-76z" fill="#5e3c22"/><path d="M0 0 V-68" stroke-width="3"/><rect x="-22" y="-62" width="44" height="50" fill="#e6d8b4"/><path d="M-22 -50 h44 M-22 -38 h44 M-22 -26 h44" fill="none"/>${k ? mon(k, 0, -36, C.sumi, .7) : ''}</g>`;
+const ground = (y, c = C.kuri, o = .55) => `<rect y="${y}" width="320" height="${200 - y}" fill="${c}" opacity="${o}" filter="url(#wash)"/>`;
+const sea = y => `<rect y="${y}" width="320" height="${200 - y}" fill="${C.gunjo}" opacity=".85" filter="url(#wash)"/><path d="M20 ${y + 16} q10 -8 20 0 q10 -8 20 0 M150 ${y + 26} q10 -8 20 0 q10 -8 20 0 M250 ${y + 14} q10 -8 20 0" stroke="#e8e0cc" stroke-width="1.5" fill="none" filter="url(#ink)"/>`;
+const hills = (c = C.rokusho, o = .5) => `<path d="M0 120 Q50 70 110 112 Q160 60 220 108 Q270 76 320 112 V200 H0Z" fill="${c}" opacity="${o}" filter="url(#wash)"/>`;
+const specks = (n, f) => Array.from({ length: n }, (_, i) => f((i * 37) % 330, (i * 53) % 196)).join('');
+
+/* ---- chân dung 3 người (cũng là nút trả lời) ---- */
+const FACE = {
+  n: `${BG}${kasumi(-20, 22, 110)}${kasumi(232, 150, 110)}
+    <g ${INK}>
+      <path d="M58 200 L66 146 Q70 136 84 134 L132 128 L160 170 L188 128 L236 134 Q250 136 254 146 L262 200Z" fill="#7d97ad"/>
+      <path d="M132 128 L160 170 L188 128 L178 126 L160 156 L142 126Z" fill="${C.gofun}"/><path d="M124 200 L160 170 L196 200Z" fill="#3d4a52"/>
+      <rect x="148" y="110" width="24" height="24" fill="${C.hada}"/>
+      <ellipse cx="131" cy="90" rx="5" ry="9" fill="${C.hada}"/><ellipse cx="189" cy="90" rx="5" ry="9" fill="${C.hada}"/>
+      <ellipse cx="160" cy="86" rx="28" ry="34" fill="${C.hada}"/>
+      <path d="M133 76 Q134 52 160 50 Q186 52 187 76 Q174 66 160 66 Q146 66 133 76Z" fill="#d3d6cf"/>
+      <path d="M131 74 Q128 92 135 104 L138 78Z M189 74 Q192 92 185 104 L182 78Z" fill="${C.sumi}"/>
+      <path d="M154 52 L149 26 L158 24 L164 50Z" fill="${C.sumi}"/><path d="M149 34 L160 32" stroke="${C.gofun}" stroke-width="3"/>
+      <path d="M139 71 L157 81 L156 85 L140 76Z M181 71 L163 81 L164 85 L180 76Z" fill="${C.sumi}"/>
+      <path d="M158 79 v-7 M162 79 v-7" stroke-width="1" fill="none"/>
+      <path d="M142 86 L157 90 L155 94 Q148 95 143 90Z M178 86 L163 90 L165 94 Q172 95 177 90Z" fill="#fff" stroke-width="1.6"/>
+      <circle cx="151" cy="91.5" r="2" fill="${C.sumi}" stroke="none"/><circle cx="169" cy="91.5" r="2" fill="${C.sumi}" stroke="none"/>
+      <path d="M160 92 L157 101 L162 102" stroke-width="1.2" fill="none"/>
+      <path d="M159 106 Q150 105 143 110 M161 106 Q170 105 177 110" stroke-width="2.2" fill="none"/><path d="M153 114 Q160 109 167 114" stroke-width="1.8" fill="none"/>
+      <path d="M157 117 L160 125 L163 117" fill="${C.sumi}"/>
+      ${mon('mokko', 96, 162, C.gofun)}${mon('mokko', 224, 162, C.gofun)}
+    </g>`,
+  h: `${BG}${kasumi(-20, 150, 100)}${kasumi(236, 18, 100)}
+    <g ${INK}>
+      <path d="M58 200 L66 146 Q70 136 84 134 L134 128 L160 168 L186 128 L236 134 Q250 136 254 146 L262 200Z" fill="${C.odo}"/>
+      <path d="M134 128 L160 168 L186 128 L177 126 L160 154 L143 126Z" fill="${C.gofun}"/><path d="M126 200 L160 168 L194 200Z" fill="${C.shu}"/>
+      <rect x="150" y="108" width="20" height="24" fill="${C.hada}"/>
+      <ellipse cx="134" cy="90" rx="7" ry="11" fill="${C.hada}"/><ellipse cx="186" cy="90" rx="7" ry="11" fill="${C.hada}"/>
+      <ellipse cx="160" cy="88" rx="24" ry="31" fill="${C.hada}"/>
+      <path d="M144 100 q2 6 6 8 M176 100 q-2 6 -6 8 M150 70 h20" stroke-width="1.1" fill="none"/>
+      <path d="M136 66 Q137 38 160 36 Q183 38 184 66Z" fill="${C.sumi}"/><rect x="150" y="18" width="20" height="22" rx="5" fill="${C.sumi}"/>
+      <path d="M137 52 L88 42 L90 52 L137 60Z M183 52 L232 42 L230 52 L183 60Z" fill="${C.sumi}"/>
+      <path d="M145 76 q6 -3 11 0 M164 76 q6 -3 11 0" stroke-width="1.6" fill="none"/>
+      <circle cx="151" cy="84" r="2.6" fill="${C.sumi}"/><circle cx="169" cy="84" r="2.6" fill="${C.sumi}"/>
+      <path d="M160 88 L158 98 L162 99" fill="none"/>
+      <path d="M159 104 Q152 104 147 110 M161 104 Q168 104 173 110" stroke-width="1.5" fill="none"/><path d="M155 110 q5 2 10 0" fill="none"/>
+      <path d="M154 116 l-2 8 M160 118 v8 M166 116 l2 8" stroke-width="1.2" fill="none"/>
+      ${mon('kiri', 96, 164, C.sumi)}${mon('kiri', 224, 164, C.sumi)}
+    </g>`,
+  i: `${BG}${kasumi(-24, 20, 100)}${kasumi(236, 160, 100)}
+    <g ${INK}>
+      <path d="M36 200 Q44 130 104 124 L160 146 L216 124 Q276 130 284 200Z" fill="#2a2630"/>
+      <path d="M128 130 Q160 152 192 130 L188 124 Q160 142 132 124Z" fill="${C.gofun}"/>
+      <ellipse cx="128" cy="92" rx="5" ry="9" fill="${C.hada}"/><ellipse cx="192" cy="92" rx="5" ry="9" fill="${C.hada}"/>
+      <ellipse cx="160" cy="92" rx="32" ry="33" fill="${C.hada}"/>
+      <path d="M140 118 Q160 130 180 118" stroke-width="1.1" fill="none"/>
+      <path d="M134 70 Q136 48 160 46 Q184 48 186 70Z" fill="${C.sumi}"/><rect x="151" y="28" width="18" height="22" rx="6" fill="${C.sumi}"/>
+      <path d="M166 32 Q190 12 214 10" stroke-width="7" fill="none"/>
+      <path d="M144 80 q6 -3 11 0 M165 80 q6 -3 11 0" stroke-width="2" fill="none"/>
+      <circle cx="150" cy="89" r="3" fill="${C.sumi}"/><circle cx="170" cy="89" r="3" fill="${C.sumi}"/>
+      <path d="M160 92 Q155 102 160 104" fill="none"/>
+      <path d="M159 109 Q151 108 146 113 M161 109 Q169 108 174 113" stroke-width="2" fill="none"/><path d="M155 115 q5 2 10 0" fill="none"/>
+      <path d="M150 121 Q160 132 170 121 Q164 126 160 126 Q156 126 150 121Z" fill="${C.sumi}"/>
+      <rect x="153" y="150" width="14" height="50" rx="3" fill="#e2d2a8"/>
+      ${mon('aoi', 92, 166, C.gold)}${mon('aoi', 228, 166, C.gold)}
+    </g>`,
+};
+const HERO = {
+  n: { k: '織田信長', y: 'おだのぶなが', ku: `${r('鳴', 'な')}かぬなら ${r('殺', 'ころ')}してしまえ ホトトギス`, ok: 'であるか。', ng: 'それは、わしじゃ！' },
+  h: { k: '豊臣秀吉', y: 'とよとみひでよし', ku: `${r('鳴', 'な')}かぬなら ${r('鳴', 'な')}かせてみよう ホトトギス`, ok: 'でかした！', ng: `それは、わしの${r('手柄', 'てがら')}じゃ！` },
+  i: { k: '徳川家康', y: 'とくがわいえやす', ku: `${r('鳴', 'な')}かぬなら ${r('鳴', 'な')}くまで${r('待', 'ま')}とう ホトトギス`, ok: 'うむ、よかろう。', ng: 'それは、わしじゃよ。' },
+};
+const face = (w, vb = '30 0 260 200') => `<svg viewBox="${vb}" aria-hidden="true">${FACE[w]}</svg>`;
+
+/* ---- 30 sự kiện: [ai, độ khó 1-3, gợi ý, câu, tranh] ---- */
+const rain = specks(40, (x, y) => `M${x} ${y} l-6 14 `);
+const Q = [
+  // ===== 織田信長 =====
+  ['n', 1, Y(1560), `${r('桶狭間', 'おけはざま')}の${r('戦', 'たたか')}いで、${r('今川義元', 'いまがわよしもと')}をたおした`,
+    `${BG}${hills()}${ground(160)}
+    <g ${INK}>${[24, 50, 76].map((x, i) => nobori(x, 70 + i * 8, C.gofun, 'mokko', C.sumi)).join('')}
+      <path d="M178 116 V172 M308 116 V172 M243 116 V172" stroke-width="3"/><rect x="176" y="120" width="134" height="34" fill="${C.gofun}"/>${mon('hikiryo', 243, 137, C.sumi)}</g>
+    ${person(126, 176, C.shu, 'kabuto')}${person(150, 180, C.gunjo, 'kabuto')}
+    <path d="${rain}" stroke="#4a5568" stroke-width="1.2" opacity=".75"/>${tag([160, 12, '桶狭間', 'おけはざま'])}`],
+  ['n', 1, Y(1575), `${r('長篠', 'ながしの')}の${r('戦', 'たたか')}いで、${r('鉄砲', 'てっぽう')}をたくさん${r('使', 'つか')}った`,
+    `${BG}${hills()}${ground(170)}
+    <g ${INK}>${[236, 262, 288].map((x, i) => nobori(x, 80 + i * 6, C.shu, 'bishi', C.gofun)).join('')}
+      <path d="M150 112 V180 M174 112 V180 M198 112 V180 M140 128 H208 M140 152 H208" stroke="${C.wood}" stroke-width="4"/></g>
+    ${[40, 76, 112].map(x => `${person(x, 182, C.gunjo, 'kasa', .85)}<g filter="url(#ink)">${limb(`M${x + 4} 152 L${x + 46} 146`, '#4a4440', 3)}</g>`).join('')}
+    ${smoke([[164, 142, 8], [176, 134, 10], [190, 142, 7]])}${tag([80, 20, '鉄砲', 'てっぽう'])}`],
+  ['n', 2, Y(1577), `${r('楽市', 'らくいち')}・${r('楽座', 'らくざ')}で、だれでも${r('自由', 'じゆう')}に${r('商売', 'しょうばい')}できるようにした`,
+    `${BG}${ground(170, C.odo)}
+    ${[[10, C.shu], [230, C.gunjo]].map(([x, c]) => `<g ${INK}><path d="M${x} 84 h80 l-8 18 h-64Z" fill="${c}"/><path d="M${x + 10} 102 V170 M${x + 70} 102 V170" stroke-width="3"/><rect x="${x + 4}" y="140" width="72" height="16" fill="${C.wood}"/>
+      <circle cx="${x + 20}" cy="133" r="7" fill="${C.odo}"/><circle cx="${x + 38}" cy="133" r="7" fill="${C.tsuchi}"/><ellipse cx="${x + 58}" cy="134" rx="9" ry="6" fill="${C.rokusho}"/></g>`).join('')}
+    ${person(136, 182, C.gunjo, 'kasa')}${person(176, 184, C.shu, 'mage')}
+    <g ${INK}><path d="M160 54 V100" stroke-width="3"/></g>${tag([160, 30, '楽市・楽座', 'らくいち・らくざ'])}`],
+  ['n', 2, Y(1576), `${r('安土城', 'あづちじょう')}を${r('建', 'た')}てた`,
+    `${BG}${sea(160)}<path d="M30 200 Q80 120 160 116 Q240 120 290 200Z" fill="${C.rokusho}" opacity=".8" filter="url(#wash)"/>
+    ${kasumi(200, 30, 120)}${castle(160, 132, .62, C.gofun, C.kawara, C.shu)}${tag([60, 20, '安土城', 'あづちじょう'])}`],
+  ['n', 1, Y(1582), `${r('本能寺', 'ほんのうじ')}で、${r('家来', 'けらい')}の${r('明智光秀', 'あけちみつひで')}におそわれた`,
+    `${BG}<rect width="320" height="200" fill="#1d2440" opacity=".35" filter="url(#wash)"/>
+    ${fire(160, 96, 1)}<g fill="#6e6a66" opacity=".6" filter="url(#wash)"><circle cx="150" cy="22" r="16"/><circle cx="180" cy="14" r="12"/><circle cx="122" cy="30" r="10"/></g>
+    <g ${INK}>
+      <path d="M70 110 L104 84 L216 84 L250 110Z" fill="${C.kawara}"/><rect x="96" y="110" width="128" height="50" fill="#6b4a32"/>
+      <path d="M118 110 V160 M150 110 V160 M182 110 V160 M200 110 V160" fill="none"/><rect x="84" y="160" width="152" height="10" fill="#8a8070"/>
+      ${nobori(30, 56, C.gofun, 'kikyo', C.gunjo, 196)}${nobori(270, 70, C.gofun, 'kikyo', C.gunjo, 196)}
+    </g>${tag([160, 166, '本能寺', 'ほんのうじ'])}`],
+  ['n', 2, Y(1573), `${r('室町幕府', 'むろまちばくふ')}を${r('終', 'お')}わらせた`,
+    `${BG}${ground(166)}${kasumi(-10, 30, 90)}
+    <g ${INK}><path d="M40 92 L76 62 H244 L280 92Z" fill="${C.kawara}"/><rect x="58" y="92" width="204" height="56" fill="${C.wood}"/><path d="M90 92 V148 M130 92 V148 M190 92 V148 M230 92 V148" fill="none"/>
+      <g transform="rotate(74 120 186)">${nobori(120, 110, C.gofun, 'hikiryo', C.sumi, 186)}</g>
+      ${nobori(250, 96, C.gofun, 'mokko', C.sumi, 192)}${nobori(282, 104, C.gofun, 'mokko', C.sumi, 192)}</g>
+    ${tag([160, 18, '室町幕府', 'むろまちばくふ'])}`],
+  ['n', 3, Y(1571), `${r('比叡山', 'ひえいざん')}${r('延暦寺', 'えんりゃくじ')}を${r('焼', 'や')}きうちした`,
+    `${BG}<path d="M0 190 Q90 30 160 40 Q240 30 320 190Z" fill="${C.rokusho}" opacity=".75" filter="url(#wash)"/>${ground(186)}
+    ${[[110, 104], [200, 92], [150, 140], [240, 132]].map(([x, y]) => `${fire(x, y - 12, .32)}<g ${INK}><path d="M${x - 22} ${y} L${x - 12} ${y - 12} H${x + 12} L${x + 22} ${y}Z" fill="${C.kawara}"/><rect x="${x - 16}" y="${y}" width="32" height="14" fill="${C.shu}"/></g>`).join('')}
+    <g fill="#6e6a66" opacity=".55" filter="url(#wash)"><circle cx="120" cy="50" r="14"/><circle cx="196" cy="40" r="12"/></g>${tag([64, 22, '比叡山', 'ひえいざん'])}`],
+  ['n', 3, Y(1567), `「${r('天下布武', 'てんかふぶ')}」のはんこを${r('使', 'つか')}った`,
+    `${BG}<g ${INK}><rect x="34" y="22" width="252" height="160" fill="#f6eedb"/>
+      <path d="${Array.from({ length: 8 }, (_, i) => `M${266 - i * 18} 40 V${96 + (i * 29) % 44}`).join(' ')}" stroke-width="2.4" stroke-dasharray="7 4" fill="none"/></g>
+    <g filter="url(#ink)"><ellipse cx="96" cy="128" rx="34" ry="40" fill="none" stroke="${C.shu}" stroke-width="4"/>
+      <g font-family="'Yuji Mai', serif" font-size="24" fill="${C.shu}" text-anchor="middle"><text x="110" y="122">天</text><text x="110" y="150">下</text><text x="82" y="122">布</text><text x="82" y="150">武</text></g></g>`],
+  ['n', 2, Y(1569), `キリスト${r('教', 'きょう')}の${r('宣教師', 'せんきょうし')}を${r('受', 'う')}け${r('入', 'い')}れた`,
+    `${BG}${sea(150)}<path d="M0 150 H130 Q150 170 136 200 H0Z" fill="${C.odo}" opacity=".85" filter="url(#wash)"/>
+    ${ship(240, 150, .9)}<g ${INK}><rect x="262" y="96" width="24" height="34" fill="#e6d8b4"/><path d="M274 150 V90" stroke-width="2"/></g>
+    ${person(80, 186, '#2a2630', 'nanban', 1.5)}<path d="M80 124 v24 M71 132 h18" stroke="${C.gold}" stroke-width="3.4" filter="url(#ink)"/>
+    ${tag([90, 14, '宣教師', 'せんきょうし'])}`],
+  ['n', 3, `${r('尾張', 'おわり')}の${r('若', 'わか')}さま`, `${r('若', 'わか')}いころ「うつけ${r('者', 'もの')}」とよばれた`,
+    `${BG}${kasumi(196, 26, 130)}${kasumi(-20, 150, 80)}
+    ${person(160, 200, '#c97a3a', 'mage', 2.3)}
+    <g ${INK}><path d="M156 52 L164 50" stroke="${C.shu}" stroke-width="4"/><path d="M134 142 H186" stroke="#c9a36b" stroke-width="4"/>
+      ${[[128, 148], [194, 150]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${C.odo}"/><circle cx="${x}" cy="${y + 13}" r="10" fill="${C.odo}"/>`).join('')}</g>
+    ${tag([60, 20, 'うつけ者', 'うつけもの'])}`],
+  // ===== 豊臣秀吉 =====
+  ['h', 1, `${r('信長', 'のぶなが')}の${r('家来', 'けらい')}から${r('出世', 'しゅっせ')}した`, `${r('農民', 'のうみん')}の${r('生', 'う')}まれから、${r('天下人', 'てんかびと')}になった`,
+    `${BG}${ground(176, C.rokusho)}${kasumi(150, 16, 160)}
+    <g ${INK}><path d="M8 146 L48 106 L88 146Z" fill="${C.odo}"/><rect x="18" y="146" width="60" height="30" fill="${C.kuri}"/><rect x="40" y="154" width="14" height="22" fill="${C.sumi}"/></g>
+    ${person(108, 184, C.rokusho, 'kasa', .9)}${castle(252, 180, .72, C.gofun, C.kawara, C.gold)}
+    <g filter="url(#ink)"><path d="M118 112 Q150 50 196 60" stroke="${C.shu}" stroke-width="3.5" stroke-dasharray="8 5" fill="none"/><path d="M186 50 L200 60 L186 70" stroke="${C.shu}" stroke-width="3.5" fill="none"/></g>
+    ${tag([146, 96, '天下人へ', 'てんかびとへ'])}`],
+  ['h', 1, Y(1588), `${r('刀狩', 'かたながり')}で、${r('農民', 'のうみん')}から${r('刀', 'かたな')}や${r('鉄砲', 'てっぽう')}を${r('取', 'と')}り${r('上', 'あ')}げた`,
+    `${BG}${kasumi(196, 22, 130)}${ground(164)}
+    <g ${INK}>
+      ${[[150, 70, -14], [166, 62, -4], [182, 66, 6], [198, 72, 16], [214, 80, 24]].map(([x, y, a]) => `<g transform="rotate(${a} ${x} 150)"><rect x="${x - 2}" y="${y}" width="5" height="80" fill="#9aa0a6"/><rect x="${x - 3}" y="${y - 20}" width="7" height="20" fill="${C.sumi}"/><rect x="${x - 6}" y="${y - 2}" width="13" height="4" fill="${C.gold}"/></g>`).join('')}
+      <path d="M232 92 L256 166" stroke="${C.kuri}" stroke-width="5"/><path d="M234 98 L244 128" stroke="${C.sumi}" stroke-width="3"/>
+      <path d="M134 116 h112 l-8 56 h-96Z" fill="${C.wood}"/><path d="M134 130 h112" fill="none"/>
+      <path d="M50 172 L58 120 H90 L98 172Z" fill="${C.rokusho}"/><circle cx="74" cy="104" r="12" fill="${C.hada}"/><path d="M52 102 Q74 78 96 102Z" fill="${C.odo}"/><path d="M70 108 q4 2 8 0" fill="none"/>
+    </g>
+    <g filter="url(#ink)">${limb('M88 132 Q104 128 118 118', C.rokusho, 7)}<path d="M110 132 L136 96" stroke="#9aa0a6" stroke-width="4"/></g>
+    ${tag([190, 166, '刀狩', 'かたながり'])}`],
+  ['h', 2, `${Y(1582)}から`, `${r('太閤検地', 'たいこうけんち')}で、${r('全国', 'ぜんこく')}の${r('田畑', 'たはた')}を${r('調', 'しら')}べた`,
+    `${BG}<rect y="118" width="320" height="82" fill="${C.rokusho}" opacity=".7" filter="url(#wash)"/>
+    <path d="M0 140 h320 M0 160 h320 M0 180 h320" stroke="#2f5e43" stroke-width="5" stroke-dasharray="3 10" filter="url(#ink)"/>
+    ${kasumi(190, 22, 130)}
+    <g filter="url(#ink)"><path d="M58 142 H262" stroke="#c9a36b" stroke-width="2.4"/><g fill="${C.sumi}">${[90, 120, 150, 180, 210, 240].map(x => `<circle cx="${x}" cy="142" r="2.4"/>`).join('')}</g>
+      <path d="M176 70 V168" stroke="${C.kuri}" stroke-width="3.4"/><path d="M172 80 h8 M172 96 h8 M172 112 h8 M172 128 h8" stroke="${C.sumi}" stroke-width="1.4"/></g>
+    ${person(50, 172, C.gunjo, 'eboshi')}${person(270, 172, C.gunjo, 'eboshi')}${person(160, 172, C.odo, 'kasa')}
+    ${tag([70, 22, '検地', 'けんち'])}`],
+  ['h', 1, Y(1583), `${r('大坂城', 'おおさかじょう')}を${r('建', 'た')}てた`,
+    `${BG}${kasumi(-20, 30, 110)}${kasumi(220, 70, 120)}${ground(186)}${castle(160, 192, 1.05, '#2e2a28', '#1f1c1a', C.gold)}
+    ${tag([260, 18, '大坂城', 'おおさかじょう'])}`],
+  ['h', 2, Y(1582), `${r('山崎', 'やまざき')}の${r('戦', 'たたか')}いで、${r('明智光秀', 'あけちみつひで')}をたおした`,
+    `${BG}<path d="M-10 160 L80 44 L190 160Z" fill="${C.rokusho}" opacity=".75" filter="url(#wash)"/>${ground(160, C.odo)}${kasumi(170, 30, 150)}
+    <g ${INK}>${[24, 50, 76, 102].map((x, i) => nobori(x, 98 + i * 6, C.gofun, 'kiri', C.sumi, 194)).join('')}
+      ${[206, 236, 266, 296].map((x, i) => nobori(x, 116 - i * 4, C.gofun, 'kikyo', C.gunjo, 194)).join('')}</g>
+    ${tag([160, 166, '山崎', 'やまざき'])}`],
+  ['h', 2, Y(1590), `${r('小田原', 'おだわら')}の${r('北条氏', 'ほうじょうし')}をたおし、${r('天下統一', 'てんかとういつ')}をはたした`,
+    `${BG}${hills()}${ground(170)}${castle(160, 150, .6)}
+    <g ${INK}>${[16, 42, 68, 236, 262, 288].map((x, i) => nobori(x, 96 + (i % 3) * 8, C.gofun, 'kiri', C.sumi, 192)).join('')}
+      ${[100, 128, 192, 220].map(x => nobori(x, 150, C.gofun, 'kiri', C.sumi, 198)).join('')}</g>
+    ${tag([160, 12, '小田原城', 'おだわらじょう'])}`],
+  ['h', 2, `${Y(1592)}・${Y(1597)}`, `${r('朝鮮', 'ちょうせん')}に${r('二度', 'にど')}、${r('兵', 'へい')}を${r('送', 'おく')}った`,
+    `${BG}${sea(120)}<path d="M220 122 Q262 86 330 100 V122Z" fill="${C.rokusho}" opacity=".85" filter="url(#wash)"/>
+    ${ship(64, 150, .75, 'kiri')}${ship(150, 176, .85, 'kiri')}${ship(230, 152, .55, 'kiri')}
+    <g filter="url(#ink)"><path d="M100 110 Q180 80 240 100" stroke="${C.shu}" stroke-width="3" stroke-dasharray="8 5" fill="none"/></g>
+    ${tag([270, 60, '朝鮮へ', 'ちょうせんへ'])}`],
+  ['h', 1, `${r('信長', 'のぶなが')}の${r('草履', 'ぞうり')}を${r('温', 'あたた')}めた${r('話', 'はなし')}が${r('有名', 'ゆうめい')}`, `${r('信長', 'のぶなが')}から「サル」とよばれた`,
+    `${BG}${kasumi(-20, 24, 100)}${kasumi(230, 140, 110)}
+    <g ${INK}><circle cx="114" cy="92" r="14" fill="${C.kuri}"/><circle cx="206" cy="92" r="14" fill="${C.kuri}"/><circle cx="114" cy="92" r="7" fill="${C.hada}"/><circle cx="206" cy="92" r="7" fill="${C.hada}"/>
+      <circle cx="160" cy="94" r="44" fill="${C.kuri}"/>
+      <path d="M160 78 Q140 62 130 84 Q124 106 138 120 Q160 136 182 120 Q196 106 190 84 Q180 62 160 78Z" fill="${C.hada}"/>
+      <circle cx="148" cy="92" r="4" fill="${C.sumi}"/><circle cx="172" cy="92" r="4" fill="${C.sumi}"/>
+      <path d="M156 104 h1 M163 104 h1" stroke-width="2.4"/><path d="M148 114 Q160 122 172 114" fill="none"/>
+      ${[110, 210].map(x => `<ellipse cx="${x}" cy="176" rx="28" ry="9" fill="${C.odo}"/><path d="M${x - 14} 176 L${x} 170 L${x + 14} 176" stroke="${C.shu}" stroke-width="3" fill="none"/>`).join('')}</g>
+    ${tag([160, 150, '草履', 'ぞうり'])}`],
+  ['h', 3, `${Y(1586)}ごろ`, `${r('金', 'きん')}の${r('茶室', 'ちゃしつ')}を${r('作', 'つく')}った`,
+    `${BG}<rect width="320" height="132" fill="${C.gold}" opacity=".95" filter="url(#wash)"/>
+    <g ${INK}><path d="M0 44 H320 M0 88 H320 M40 0 V132 M80 0 V132 M120 0 V132 M160 0 V132 M200 0 V132 M240 0 V132 M280 0 V132" stroke="#9c7a30" stroke-width="1.6" fill="none"/>
+      <path d="M0 132 H320 V200 H0Z" fill="${C.shu}"/><path d="M0 166 H320 M160 132 V200" stroke="${C.gold}" stroke-width="3" fill="none"/>
+      <ellipse cx="110" cy="150" rx="26" ry="20" fill="${C.gold}"/><path d="M96 132 h28 v-6 h-28Z" fill="${C.gold}"/><path d="M84 140 q-8 6 0 12 M136 140 q8 6 0 12" fill="none"/>
+      <path d="M196 152 Q196 170 214 172 Q232 170 232 152Z" fill="${C.sumi}"/><ellipse cx="214" cy="152" rx="18" ry="5" fill="#3a6a4a"/></g>
+    ${tag([160, 60, '金の茶室', 'きんのちゃしつ'])}`],
+  ['h', 3, Y(1585), `${r('関白', 'かんぱく')}・${r('太閤', 'たいこう')}になった`,
+    `${BG}${kasumi(-20, 20, 100)}${kasumi(230, 24, 110)}
+    <g ${INK}><path d="M20 84 L58 56 H262 L300 84Z" fill="${C.kawara}"/><rect x="40" y="84" width="240" height="56" fill="${C.shu}"/><path d="M80 84 V140 M120 84 V140 M200 84 V140 M240 84 V140" stroke-width="3" fill="none"/></g>
+    ${ground(140, '#8a8070', .6)}${sit(160, 194, '#2a2630', 'kanmuri', 2)}
+    <g ${INK}><rect x="168" y="138" width="8" height="40" rx="2" fill="#e2d2a8"/></g>${tag([70, 152, '関白', 'かんぱく'])}`],
+  // ===== 徳川家康 =====
+  ['i', 1, Y(1600), `${r('関ヶ原', 'せきがはら')}の${r('戦', 'たたか')}いで${r('勝', 'か')}った`,
+    `${BG}${hills()}${ground(150, C.odo, .6)}${kasumi(80, 40, 160)}
+    <g ${INK}>${[20, 44, 68, 92].map((x, i) => nobori(x, 92 + i * 6, C.gofun, 'dot', C.sumi)).join('')}
+      ${[212, 236, 260, 284].map((x, i) => nobori(x, 110 - i * 6, C.gunjo, 'dot', C.gofun)).join('')}
+      <rect x="10" y="150" width="110" height="20" fill="${C.gofun}"/><rect x="200" y="150" width="110" height="20" fill="${C.gunjo}"/></g>
+    <g filter="url(#ink)">${mon('aoi', 65, 160, C.sumi)}</g>
+    ${tag([82, 166, '東軍', 'とうぐん'])}${tag([248, 166, '西軍', 'せいぐん'])}${tag([160, 64, '関ヶ原', 'せきがはら'])}`],
+  ['i', 1, Y(1603), `${r('征夷大将軍', 'せいいたいしょうぐん')}になり、${r('江戸幕府', 'えどばくふ')}を${r('開', 'ひら')}いた`,
+    `${BG}${kasumi(-20, 24, 110)}${kasumi(220, 60, 120)}${ground(186)}${castle(160, 190, .95)}
+    <g ${INK}>${nobori(24, 70, C.gofun, 'aoi', C.sumi, 194)}${nobori(276, 70, C.gofun, 'aoi', C.sumi, 194)}</g>
+    ${tag([160, 6, '江戸幕府', 'えどばくふ'])}`],
+  ['i', 2, `${Y(1547)}〜`, `${r('子', 'こ')}どものころ、${r('人質', 'ひとじち')}としてくらした`,
+    `${BG}${ground(182)}${kasumi(200, 24, 130)}
+    ${person(70, 186, C.gunjo, 'none')}${person(250, 186, C.gunjo, 'none')}
+    <g ${INK}><path d="M36 136 H284" stroke="${C.kuri}" stroke-width="5"/>
+      <path d="M116 138 L130 128 H190 L204 138Z" fill="${C.sumi}"/><rect x="124" y="138" width="72" height="44" fill="${C.wood}"/>
+      <rect x="144" y="146" width="32" height="24" fill="#3d2b20"/><circle cx="160" cy="160" r="8" fill="${C.hada}"/><path d="M152 158 Q160 146 168 158Z" fill="${C.sumi}"/>
+      <path d="M156 160 h2 M162 160 h2" stroke-width="1.4"/></g>
+    ${tag([160, 50, '人質', 'ひとじち'])}`],
+  ['i', 2, `${Y(1614)}〜${Y(1615)}`, `${r('大坂', 'おおさか')}の${r('陣', 'じん')}で、${r('豊臣家', 'とよとみけ')}をほろぼした`,
+    `${BG}${ground(186)}${castle(178, 190, .9, '#2e2a28', '#1f1c1a', C.gold)}${fire(140, 128, .5)}${fire(214, 104, .45)}
+    <g ${INK}><path d="M14 168 L74 146 L78 156 L18 178Z" fill="#3d3836"/><circle cx="34" cy="180" r="10" fill="${C.kuri}"/>
+      ${nobori(290, 90, C.gofun, 'aoi', C.sumi, 196)}</g>
+    ${smoke([[86, 146, 8], [98, 138, 10], [110, 146, 7]])}${tag([60, 18, '大坂の陣', 'おおさかのじん'])}`],
+  ['i', 3, Y(1572), `${r('三方ヶ原', 'みかたがはら')}の${r('戦', 'たたか')}いで、${r('武田信玄', 'たけだしんげん')}に${r('大負', 'おおま')}けした`,
+    `${BG}${hills('#9aa7b0', .5)}${ground(170, '#e8e4da', .9)}
+    <g ${INK}>${[214, 240, 266, 292].map((x, i) => nobori(x, 80 + (i % 2) * 10, C.shu, 'bishi', C.gofun, 190)).join('')}</g>
+    <g filter="url(#ink)">${limb('M88 160 L80 186 M100 160 L104 186 M126 160 L120 186 M138 160 L150 184', C.kuri, 4)}</g>
+    <g ${INK}><ellipse cx="114" cy="152" rx="32" ry="14" fill="${C.kuri}"/><path d="M86 146 L66 124 L58 130 L80 154Z" fill="${C.kuri}"/><ellipse cx="60" cy="124" rx="11" ry="7" fill="${C.kuri}"/>
+      <path d="M146 148 q16 4 14 24" stroke-width="4" fill="none"/></g>
+    ${person(114, 146, C.gunjo, 'kabuto', .7)}
+    <g fill="#fff" opacity=".9">${specks(36, (x, y) => `<circle cx="${x}" cy="${y}" r="1.8"/>`)}</g>
+    ${tag([90, 16, '三方ヶ原', 'みかたがはら'])}`],
+  ['i', 2, `${Y(1617)}〜`, `${r('日光東照宮', 'にっこうとうしょうぐう')}に${r('神様', 'かみさま')}としてまつられている`,
+    `${BG}${kasumi(-30, 40, 90)}${kasumi(256, 30, 90)}<path d="M0 120 Q160 80 320 120 V200 H0Z" fill="${C.rokusho}" opacity=".45" filter="url(#wash)"/>
+    <g ${INK}><rect x="70" y="168" width="180" height="14" fill="#8a8070"/>
+      ${[96, 132, 178, 214].map(x => `<rect x="${x}" y="100" width="10" height="68" fill="${C.gofun}"/>`).join('')}
+      <rect x="86" y="100" width="148" height="10" fill="${C.shu}"/><rect x="86" y="86" width="148" height="14" fill="${C.rokusho}"/><rect x="80" y="72" width="160" height="14" fill="${C.gold}"/>
+      <path d="M90 100 v-10 M110 100 v-10 M130 100 v-10 M150 100 v-10 M170 100 v-10 M190 100 v-10 M210 100 v-10 M230 100 v-10" stroke="${C.gold}" stroke-width="2" fill="none"/>
+      <path d="M54 74 L100 48 H220 L266 74Z" fill="#2e2a28"/><path d="M92 48 L120 28 H200 L228 48Z" fill="#2e2a28"/><path d="M120 28 H200" stroke="${C.gold}" stroke-width="3"/>
+      ${mon('aoi', 160, 62, C.gold, .6)}</g>
+    ${tag([160, 132, '東照宮', 'とうしょうぐう'])}`],
+  ['i', 2, `がまん${r('強', 'づよ')}く、なかなか${r('本心', 'ほんしん')}を${r('見', 'み')}せなかった`, `「たぬきおやじ」とよばれた`,
+    `${BG}${kasumi(-20, 150, 100)}${kasumi(230, 24, 110)}
+    <g ${INK}><ellipse cx="160" cy="146" rx="48" ry="46" fill="${C.kuri}"/><ellipse cx="160" cy="154" rx="30" ry="32" fill="#e6cfa6"/>
+      <circle cx="132" cy="62" r="10" fill="${C.kuri}"/><circle cx="188" cy="62" r="10" fill="${C.kuri}"/>
+      <circle cx="160" cy="84" r="32" fill="${C.kuri}"/><ellipse cx="160" cy="98" rx="16" ry="12" fill="${C.hada}"/>
+      <ellipse cx="146" cy="82" rx="11" ry="8" fill="#3a2a1e"/><ellipse cx="174" cy="82" rx="11" ry="8" fill="#3a2a1e"/>
+      <circle cx="148" cy="81" r="2.6" fill="#fff" stroke="none"/><circle cx="172" cy="81" r="2.6" fill="#fff" stroke="none"/>
+      <circle cx="160" cy="94" r="4" fill="${C.sumi}"/><path d="M152 104 Q160 110 168 104" fill="none"/>
+      <path d="M150 54 Q160 30 176 44 Q168 56 150 54Z" fill="${C.rokusho}"/>
+      ${mon('aoi', 160, 156, C.sumi, 1.1)}</g>
+    ${tag([60, 20, 'たぬき'])}`],
+  ['i', 1, `${Y(1590)}から`, `${r('江戸', 'えど')}を${r('大', 'おお')}きな${r('町', 'まち')}にした`,
+    `${BG}${hills()}${castle(250, 108, .45)}${sea(168)}
+    <g ${INK}>${[0, 64, 128, 192, 256].map(x => `<path d="M${x} 120 L${x + 10} 108 H${x + 54} L${x + 64} 120Z" fill="${C.kawara}"/><rect x="${x + 4}" y="120" width="56" height="28" fill="${C.gofun}"/><rect x="${x + 24}" y="130" width="14" height="18" fill="#3d2b20"/>`).join('')}</g>
+    <g filter="url(#ink)" fill="none"><path d="M-10 182 Q160 136 330 182" stroke="${C.shu}" stroke-width="3"/><path d="M-10 174 Q160 128 330 174" stroke="${C.sumi}" stroke-width="2.4"/></g>
+    ${person(140, 160, C.gunjo, 'kasa', .7)}${person(176, 160, C.shu, 'mage', .7)}${tag([60, 20, '江戸', 'えど'])}`],
+  ['i', 3, Y(1605), `${r('将軍', 'しょうぐん')}をすぐ${r('息子', 'むすこ')}にゆずり、${r('大御所', 'おおごしょ')}になった`,
+    `${BG}${kasumi(-20, 24, 110)}${ground(170, '#c9b28a', .7)}
+    ${sit(100, 176, '#2a2630', 'kanmuri', 1.6)}${sit(226, 176, C.gunjo, 'eboshi', 1.6)}
+    <g ${INK}><ellipse cx="100" cy="116" rx="7" ry="6" fill="${C.gofun}"/><rect x="138" y="122" width="54" height="10" fill="${C.gofun}"/><rect x="134" y="120" width="5" height="14" fill="${C.kuri}"/><rect x="191" y="120" width="5" height="14" fill="${C.kuri}"/>
+      ${mon('aoi', 100, 150, C.gold, .8)}</g>
+    ${tag([100, 18, '大御所', 'おおごしょ'])}${tag([226, 56, '将軍', 'しょうぐん'])}`],
+  ['i', 1, `${Y(1603)}〜${Y(1867)}`, `260${r('年', 'ねん')}つづく${r('平和', 'へいわ')}な${r('時代', 'じだい')}の${r('土台', 'どだい')}を${r('作', 'つく')}った`,
+    `${BG}${ground(176, C.odo)}
+    <g ${INK}><path d="M44 186 Q50 130 40 96" stroke="${C.kuri}" stroke-width="8" fill="none"/></g>
+    <g fill="#e8a0a8" filter="url(#wash)"><circle cx="40" cy="80" r="30"/><circle cx="74" cy="66" r="24"/><circle cx="16" cy="56" r="22"/></g>
+    <g filter="url(#ink)"><path d="M90 40 Q200 76 320 40" stroke="${C.sumi}" stroke-width="1.4" fill="none"/>
+      ${[[120, 54], [160, 62], [200, 64], [240, 60], [280, 52]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y + 8}" rx="8" ry="10" fill="${i % 2 ? C.gofun : C.shu}" stroke="${C.sumi}"/>`).join('')}</g>
+    ${person(150, 186, C.shu, 'mage')}${person(190, 186, C.gunjo, 'none')}${person(226, 186, C.odo, 'none', .7)}${person(262, 186, C.rokusho, 'kasa')}`],
+];
+
+/* ============ trò chơi ============ */
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const WHO = ['n', 'h', 'i'];
+const nameOf = w => r(HERO[w].k, HERO[w].y);
+const ROUNDS = 10;
+
+let order, idx, hinted, score, pts, step, right;
+
+// 10 câu: 4 dễ → 4 vừa → 2 khó
+function reset() {
+  const lv = n => shuffle(Q.filter(q => q[1] === n));
+  order = [...lv(1).slice(0, 4), ...lv(2).slice(0, 4), ...lv(3).slice(0, 2)];
+  idx = -1; score = 0; pts = []; right = { n: 0, h: 0, i: 0 };
+}
+
+function drawLine(el) {
+  el.innerHTML = order.map((_, i) => `<span class="${pts[i] !== undefined ? 'p' + pts[i] : ''}${step !== 'end' && i === idx ? ' now' : ''}"></span>`).join('');
+}
+
+function next() {
+  idx++;
+  if (idx >= order.length) return finish();
+  const [, , , text, svg] = order[idx];
+  hinted = false; step = 'ask';
+  $('pic').innerHTML = `<svg viewBox="0 0 320 200" role="img" aria-label="ヒントの絵">${svg}</svg>`;
+  $('q').innerHTML = text;
+  $('ppl').innerHTML = WHO.map((w, n) => `<button data-w="${w}">${face(w)}<small style="font-size:.7em">${n + 1}</small> ${nameOf(w)}</button>`).join('');
+  $('say').hidden = true; $('hint').hidden = true;
+  $('msg').innerHTML = ''; $('msg').className = 'msg';
+  $('hintbtn').hidden = false; $('next').hidden = true;
+  $('round').textContent = `${idx + 1}/${order.length}`;
+  drawLine($('line'));
+}
+
+function showHint() {
+  if (step !== 'ask' || hinted) return;
+  hinted = true;
+  $('hint').innerHTML = `💡 ${order[idx][2]}`; $('hint').hidden = false;
+  $('hintbtn').hidden = true;
+}
+
+function pick(btn) {
+  if (step !== 'ask') return;
+  const ans = order[idx][0], ok = btn.dataset.w === ans, p = ok ? (hinted ? 1 : 2) : 0;
+  step = 'done'; score += p; pts[idx] = p; if (ok) right[ans]++;
+  document.querySelectorAll('#ppl button').forEach(b => {
+    b.disabled = true;
+    b.classList.add(b.dataset.w === ans ? 'ok' : b === btn ? 'ng' : 'dim');
+  });
+  // người đúng nói câu thoại; mũi tên bong bóng chỉ vào chân dung người đó
+  const h = HERO[ans];
+  $('say').innerHTML = `${nameOf(ans)}「${ok ? h.ok : h.ng}」`;
+  $('say').style.setProperty('--x', `${[17, 50, 83][WHO.indexOf(ans)]}%`);
+  $('say').hidden = false;
+  $('msg').innerHTML = ok ? `${r('正解', 'せいかい')}！ +${p}${r('点', 'てん')}` : `${r('答', 'こた')}えは ${nameOf(ans)}`;
+  $('msg').className = 'msg ' + (ok ? 'ok' : 'ng');
+  $('score').textContent = `${score}点`;
+  $('hintbtn').hidden = true; $('next').hidden = false; $('next').focus();
+  $('next').textContent = idx + 1 >= order.length ? '結果を見る ▶' : '次へ ▶';
+  drawLine($('line'));
+}
+
+function finish() {
+  step = 'end';
+  const max = order.length * 2;
+  $('endTitle').innerHTML = score >= 18 ? r('天下人', 'てんかびと') : score >= 13 ? r('大名', 'だいみょう') : score >= 7 ? r('侍', 'さむらい') : r('足軽', 'あしがる');
+  $('stats').innerHTML = `${r('合計', 'ごうけい')} <b>${score} / ${max}${r('点', 'てん')}</b>`;
+  drawLine($('endLine'));
+  const best = WHO.reduce((a, w) => right[w] > right[a] ? w : a, 'n');
+  $('best').innerHTML = right[best] ? `<p>いちばん${r('詳', 'くわ')}しいのは…<br><b>${nameOf(best)}</b>！</p>${face(best)}<p class="brush">${HERO[best].ku}</p>` : '';
+  $('end').hidden = false; $('again').focus();
+}
+
+$('ku').innerHTML = WHO.map(w => `<div>${face(w, '60 10 200 190')}<p><b>${nameOf(w)}</b><span>${HERO[w].ku}</span></p></div>`).join('');
+document.addEventListener('click', e => { const b = e.target.closest('#ppl button'); if (b) pick(b); });
+document.addEventListener('keydown', e => {
+  if (!$('start').hidden || !$('end').hidden) return;
+  if ('123'.includes(e.key) && e.key) { const b = document.querySelectorAll('#ppl button')[+e.key - 1]; if (b) pick(b); }
+  if (e.key === 'h' || e.key === 'H') showHint();
+});
+$('hintbtn').onclick = showHint;
+$('next').onclick = next;
+$('go').onclick = () => { $('start').hidden = true; next(); };
+$('again').onclick = () => { $('end').hidden = true; reset(); next(); };
+$('kana').onchange = e => document.body.classList.toggle('nokana', !e.target.checked);
+
+reset();
+</script>
+</body>
+</html>
